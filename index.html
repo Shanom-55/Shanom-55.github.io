@@ -11,8 +11,8 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700;800&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=3" />
-  <link rel="stylesheet" href="gimmicks.css?v=5" />
+  <link rel="stylesheet" href="style.css?v=5" />
+  <link rel="stylesheet" href="gimmicks.css?v=6" />
   <link rel="icon" type="image/png" href="pic/boba-cup.png" />
 </head>
 
@@ -24,21 +24,25 @@
   <!-- Navigation -->
   <nav id="navbar">
     <div class="nav-inner">
-      <div class="nav-logo">
+      <a href="#hero" class="nav-logo">
         <img src="pic/boba-cup.png" alt="Boba Tea Logo" class="nav-logo-img" />
         <span>Shanom</span>
-      </div>
+      </a>
       <ul class="nav-links" style="padding-right: 20px;">
         <li><a href="#hero" id="nav-home" data-i18n="nav_home">Home</a></li>
         <li><a href="#about" id="nav-about" data-i18n="nav_about">About</a></li>
         <li><a href="#works" id="nav-works" data-i18n="nav_works">Works</a></li>
         <li><a href="#follow" id="nav-follow" data-i18n="nav_follow">Follow</a></li>
       </ul>
-      <div class="lang-toggle" id="langToggle">
-        <button class="lang-btn active" data-lang="th" id="langTH">TH</button>
-        <span class="lang-sep">|</span>
-        <button class="lang-btn" data-lang="en" id="langEN">EN</button>
-      </div>
+      <button type="button" class="lang-toggle" id="langToggle" aria-label="Switch language">
+        <svg class="lang-icon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M2 12h20"></path>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+        </svg>
+        <span class="lang-label" id="langLabel">TH</span>
+      </button>
       <button class="nav-burger" id="navBurger" aria-label="Toggle menu">
         <span></span><span></span><span></span>
       </button>
@@ -48,7 +52,6 @@
   <!-- Hero Section -->
   <section id="hero">
     <div class="hero-content">
-      <div class="hero-badge" data-i18n="hero_badge">Music Producer & Motion Graphics</div>
       <h1 class="hero-title" data-i18n="hero_title_html">
         Hi, I'm <span class="highlight">Shanom</span>
       </h1>
@@ -65,27 +68,18 @@
       <div class="hero-avatar-wrap">
         <div class="avatar-glow"></div>
         <img src="pic/avatar.png" alt="Shanom" class="hero-avatar" />
-        <div class="floating-boba boba-1">🧋</div>
-        <div class="floating-boba boba-2">🎵</div>
-        <div class="floating-boba boba-3">✨</div>
-        <div class="floating-boba boba-4">🎧</div>
       </div>
-    </div>
-    <div class="scroll-hint">
-      <div class="scroll-arrow"></div>
-      <span data-i18n="scroll_hint">scroll down</span>
     </div>
   </section>
 
   <!-- About Section -->
   <section id="about">
     <div class="section-container">
-      <div class="section-label" data-i18n="about_label">— About Me —</div>
       <h2 class="section-title" data-i18n="about_title">ผมคือใคร?</h2>
       <div class="about-grid">
         <div class="about-text">
           <p data-i18n="about_p1_html">
-            สวัสดีครับ ผม <strong>Shanom</strong> — Music Producer
+            สวัสดีครับ ผม <strong>Shanom</strong> เป็น Music Producer
             <br>ที่ชอบทำเพลงและทำ Motion Graphics
           </p>
           <p data-i18n="about_p2_html">
@@ -96,10 +90,6 @@
           <p data-i18n="about_p3">
             ตอนนี้กำลังสนใจการทำเพลง Vocaloid กับทำ Motion Graphics เพราะรู้สึกว่ามันสนุกดี
           </p>
-          <div class="about-tags">
-            <span class="tag">Music Production</span>
-            <span class="tag">Motion Graphics</span>
-          </div>
         </div>
         <div class="about-slideshow">
           <div class="slideshow-frame">
@@ -130,7 +120,6 @@
   <!-- Works Section -->
   <section id="works">
     <div class="section-container">
-      <div class="section-label" data-i18n="works_label">— My Works —</div>
       <h2 class="section-title" data-i18n="works_title">ผลงานที่ผ่านมา</h2>
 
       <div class="works-tabs">
@@ -150,11 +139,7 @@
   <!-- Contact Section -->
   <section id="follow">
     <div class="section-container follow-inner">
-      <div class="section-label" data-i18n="follow_label">— Follow Me —</div>
       <h2 class="section-title" data-i18n="follow_title">ติดตาม</h2>
-      <p class="follow-desc" data-i18n="follow_desc">
-        ติดตามเพื่อไม่พลาดผลงานใหม่ๆ
-      </p>
       <div class="follow-cards">
         <a href="https://www.youtube.com/@Shanom_" target="_blank" rel="noopener noreferrer"
           class="follow-card follow-card--yt" id="follow-yt">
@@ -189,7 +174,6 @@
         <img src="pic/boba-cup.png" alt="Boba" class="footer-boba" />
         <span>Shanom</span>
       </div>
-      <p data-i18n="footer_made">Made with 🧋 & ❤️ by Shanom</p>
       <p class="footer-copy">© 2026 Shanom. All rights reserved.</p>
     </div>
   </footer>
@@ -199,8 +183,12 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
   <script src="firebase-config.js"></script>
 
-  <script src="script.js?v=3"></script>
-  <script src="gimmicks.js?v=4"></script>
+  <!-- GSAP & ScrollTrigger -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+
+  <script src="script.js?v=5"></script>
+  <script src="gimmicks.js?v=5"></script>
 </body>
 
 </html>

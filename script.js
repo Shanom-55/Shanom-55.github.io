@@ -10,52 +10,38 @@ const i18n = {
     nav_about: 'เกี่ยวกับ',
     nav_works: 'ผลงาน',
     nav_follow: 'ติดตาม',
-    hero_badge: 'Music Producer & Motion Graphics',
     hero_title_html: 'สวัสดีครับ, ผม <span class="highlight">Shanom</span>',
     hero_sub_html: 'ผมชอบทำเพลง<br /><em>I like making music</em>',
     hero_cta_works: 'ดูผลงาน',
     hero_cta_follow: 'ติดตาม',
-    scroll_hint: 'เลื่อนลง',
-    about_label: '— เกี่ยวกับ —',
     about_title: 'ผมคือใคร?',
-    about_p1_html: 'สวัสดีครับ ผม <strong>Shanom</strong> — Music Producer<br>ที่ชอบทำเพลงและทำ Motion Graphics',
+    about_p1_html: 'สวัสดีครับ ผม <strong>Shanom</strong> เป็น Music Producer<br>ที่ชอบทำเพลงและทำ Motion Graphics',
     about_p2_html: 'ผมชอบทำเพลงสไตล์เกมเพลง(Rhythm Game) และเพลงแนวอื่นๆ<br>ที่ชอบทำหลักๆ ก็จะมี Artcore กับ Hardcore',
     about_p3: 'ตอนนี้กำลังสนใจการทำเพลง Vocaloid กับทำ Motion Graphics เพราะรู้สึกว่ามันสนุกดี',
-    works_label: '— ผลงาน —',
     works_title: 'ผลงานที่ผ่านมา',
     works_loading: 'กำลังโหลดผลงาน...',
     works_empty: 'ยังไม่มีผลงาน',
     works_error: 'ไม่สามารถโหลดผลงานได้',
-    follow_label: '— ติดตาม —',
     follow_title: 'ติดตาม',
-    follow_desc: 'ติดตามเพื่อไม่พลาดผลงานใหม่ๆ',
-    footer_made: 'Made with 🧋 & ❤️ by Shanom',
   },
   en: {
     nav_home: 'Home',
     nav_about: 'About',
     nav_works: 'Works',
     nav_follow: 'Follow',
-    hero_badge: 'Music Producer & Motion Graphics',
     hero_title_html: 'Hi, I\'m <span class="highlight">Shanom</span>',
-    hero_sub_html: 'I love making music<br /><em>Let\'s create something amazing</em>',
+    hero_sub_html: 'I like making music',
     hero_cta_works: 'View Works',
     hero_cta_follow: 'Follow Me',
-    scroll_hint: 'scroll down',
-    about_label: '— About Me —',
     about_title: 'Who am I?',
-    about_p1_html: 'Hi there! I\'m <strong>Shanom</strong> — a Music Producer<br>who loves making music and creating Motion Graphics',
+    about_p1_html: 'Hi, I\'m <strong>Shanom</strong>, a Music Producer<br>who makes music and Motion Graphics.',
     about_p2_html: 'I enjoy making rhythm game-style music and various other genres.<br>My main styles are Artcore and Hardcore',
     about_p3: 'Currently, I\'m interested in making Vocaloid music and Motion Graphics because I find it really fun!',
-    works_label: '— My Works —',
     works_title: 'Past Works',
     works_loading: 'Loading works...',
     works_empty: 'No works yet',
     works_error: 'Unable to load works',
-    follow_label: '— Follow Me —',
     follow_title: 'Follow',
-    follow_desc: 'Follow me to never miss new works!',
-    footer_made: 'Made with 🧋 & ❤️ by Shanom',
   }
 };
 
@@ -78,19 +64,33 @@ function applyLanguage(lang) {
     }
   });
 
-  // Update lang toggle button active state
-  document.querySelectorAll('.lang-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.lang === lang);
-  });
+  // Update single language toggle button
+  const toggleBtn = document.getElementById('langToggle');
+  const label = document.getElementById('langLabel');
+  if (label) label.textContent = lang.toUpperCase();
+  if (toggleBtn) {
+    toggleBtn.dataset.lang = lang;
+    toggleBtn.setAttribute('aria-label', lang === 'th' ? 'Switch to English' : 'เปลี่ยนเป็นภาษาไทย');
+  }
+
+  window.dispatchEvent(new CustomEvent('shanom:langchange', { detail: lang }));
 }
 
-// Init language toggle
+// Init language toggle (single-button TH <-> EN)
 (function initLangToggle() {
-  document.querySelectorAll('.lang-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      applyLanguage(btn.dataset.lang);
+  const toggleBtn = document.getElementById('langToggle');
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      const next = currentLang === 'th' ? 'en' : 'th';
+      applyLanguage(next);
+
+      const label = document.getElementById('langLabel');
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (label && typeof gsap !== 'undefined' && !reduceMotion) {
+        gsap.fromTo(label, { y: -5, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.22, ease: 'power2.out', overwrite: 'auto' });
+      }
     });
-  });
+  }
 
   // Apply saved language on load
   applyLanguage(currentLang);
@@ -336,7 +336,7 @@ function applyLanguage(lang) {
 
     worksGrid.innerHTML = html;
 
-    // 3. Tab logic
+    // 3. Tab logic (GSAP stagger reveal on switch)
     tabBtns.forEach(btn => {
       btn.addEventListener('click', () => {
         const tab = btn.dataset.tab;
@@ -344,38 +344,44 @@ function applyLanguage(lang) {
         btn.classList.add('active');
 
         const cards = document.querySelectorAll('.work-card');
-        let visibleCount = 0;
+        const visibleCards = [];
         cards.forEach(card => {
           if (card.dataset.tab === tab) {
             card.style.display = '';
-            card.style.opacity = '0';
-            card.style.transform = 'translateY(20px)';
-            setTimeout(() => {
-              card.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
-              card.style.opacity = '1';
-              card.style.transform = 'translateY(0)';
-            }, visibleCount * 60 + 20);
-            visibleCount++;
+            visibleCards.push(card);
           } else {
             card.style.display = 'none';
           }
         });
+
+        if (typeof window.animateWorkCards === 'function') {
+          window.animateWorkCards(visibleCards, true);
+        }
       });
     });
 
-    // 4. Bind Wave Hover
-    document.querySelectorAll('.work-card[data-tab="music"]').forEach(card => {
-      const spans = card.querySelectorAll('.music-wave span');
-      card.addEventListener('mouseenter', () => {
-        spans.forEach(s => s.style.animationDuration = '0.5s');
-      });
-      card.addEventListener('mouseleave', () => {
-        spans.forEach(s => s.style.animationDuration = '');
-      });
+    // 4. Bind Wave Hover & GSAP Card Hover
+    const allCards = document.querySelectorAll('#worksGrid .work-card');
+    allCards.forEach(card => {
+      if (card.dataset.tab === 'music') {
+        const spans = card.querySelectorAll('.music-wave span');
+        card.addEventListener('mouseenter', () => {
+          spans.forEach(s => s.style.animationDuration = '0.5s');
+        });
+        card.addEventListener('mouseleave', () => {
+          spans.forEach(s => s.style.animationDuration = '');
+        });
+      }
+      if (typeof window.bindCardHover === 'function') {
+        window.bindCardHover(card);
+      }
     });
 
-    // 5. Observe new cards
-    observeElements(document.querySelectorAll('#worksGrid .work-card'));
+    // 5. Reveal visible cards with GSAP ScrollTrigger.batch & refresh triggers
+    const initialCards = [...allCards].filter(c => c.style.display !== 'none');
+    if (typeof window.animateWorkCards === 'function') {
+      window.animateWorkCards(initialCards, false);
+    }
 
   } catch (err) {
     console.error("Error loading works:", err);
@@ -389,63 +395,221 @@ function escHtml(str) {
     .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-// ===== Scroll Reveal =====
-(function initScrollReveal() {
-  const observerOptions = {
-    rootMargin: '0px 0px -60px 0px',
-    threshold: 0.1,
-  };
+// ===== GSAP Animations (Hero Timeline, ScrollTrigger, quickTo Parallax, Tab Stagger) =====
+(function initGSAPAnimations() {
+  const hasGSAP = typeof gsap !== 'undefined';
+  const hasST = hasGSAP && typeof ScrollTrigger !== 'undefined';
 
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        observer.unobserve(entry.target);
-      }
+  if (hasST) {
+    gsap.registerPlugin(ScrollTrigger);
+  }
+
+  const prefersReducedMotion = () =>
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Smooth GSAP hover lift for work cards (avoids CSS transition vs GSAP conflicts)
+  window.bindCardHover = (card) => {
+    if (!hasGSAP || !card) return;
+    card.addEventListener('mouseenter', () => {
+      if (prefersReducedMotion()) return;
+      gsap.to(card, { y: -6, scale: 1.01, duration: 0.28, ease: 'power2.out', overwrite: 'auto' });
     });
-  }, observerOptions);
-
-  // Apply reveal class to section children (works will be added dynamically)
-  const revealTargets = document.querySelectorAll(
-    '.about-text, .about-stats, .stat-card, .follow-card, .section-title, .section-label'
-  );
-
-  window.observeElements = (elements) => {
-    elements.forEach((el, i) => {
-      if (!el.classList.contains('reveal')) {
-        el.classList.add('reveal');
-      }
-      el.style.transitionDelay = `${(i % 4) * 0.08}s`;
-      observer.observe(el);
+    card.addEventListener('mouseleave', () => {
+      if (prefersReducedMotion()) return;
+      gsap.to(card, { y: 0, scale: 1, duration: 0.28, ease: 'power2.out', overwrite: 'auto' });
     });
   };
 
-  observeElements(revealTargets);
+  // Dynamic work cards reveal (initial load via ScrollTrigger.batch, tab switch via fromTo)
+  window.animateWorkCards = (cards, isTabSwitch) => {
+    const list = cards ? [...cards] : [];
+    if (!list.length || !hasGSAP) return;
+
+    if (prefersReducedMotion()) {
+      gsap.set(list, { autoAlpha: 1, y: 0, scale: 1 });
+      if (hasST) ScrollTrigger.refresh();
+      return;
+    }
+
+    if (isTabSwitch) {
+      gsap.fromTo(
+        list,
+        { autoAlpha: 0, y: 20, scale: 0.96 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          scale: 1,
+          duration: 0.45,
+          stagger: 0.06,
+          ease: 'power2.out',
+          overwrite: 'auto',
+          clearProps: 'transform',
+        }
+      );
+      if (hasST) ScrollTrigger.refresh();
+      return;
+    }
+
+    if (hasST) {
+      gsap.set(list, { autoAlpha: 0, y: 26, scale: 0.97 });
+      ScrollTrigger.batch(list, {
+        start: 'top 88%',
+        once: true,
+        onEnter: (batch) => {
+          gsap.to(batch, {
+            autoAlpha: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.6,
+            stagger: 0.08,
+            ease: 'power3.out',
+            overwrite: 'auto',
+            clearProps: 'transform',
+          });
+        },
+      });
+      ScrollTrigger.refresh();
+    } else {
+      gsap.fromTo(
+        list,
+        { autoAlpha: 0, y: 24 },
+        { autoAlpha: 1, y: 0, duration: 0.55, stagger: 0.08, ease: 'power3.out', clearProps: 'transform' }
+      );
+    }
+  };
+
+  // Run entrance timeline, ScrollTrigger reveals, and quickTo parallax once DOM + gimmicks.js are ready
+  const setupMotion = () => {
+    if (!hasGSAP) return;
+
+    const mm = gsap.matchMedia();
+    mm.add(
+      {
+        reduceMotion: '(prefers-reduced-motion: reduce)',
+        finePointer: '(pointer: fine)',
+      },
+      (context) => {
+        const { reduceMotion, finePointer } = context.conditions;
+        if (reduceMotion) return;
+
+        // 1. Hero Entrance Timeline
+        const heroTl = gsap.timeline({
+          defaults: { duration: 0.72, ease: 'power3.out' },
+        });
+
+        const heroTop = document.querySelectorAll('#hero .gx-hello');
+        if (heroTop.length) {
+          heroTl.from(heroTop, { autoAlpha: 0, y: 20 }, 0);
+        }
+        heroTl
+          .from('#hero .hero-title', { autoAlpha: 0, y: 28 }, heroTop.length ? '-=0.45' : 0)
+          .from('#hero .hero-sub', { autoAlpha: 0, y: 22 }, '-=0.5')
+          .fromTo(
+            '#hero .hero-cta a',
+            { autoAlpha: 0, y: 18 },
+            { autoAlpha: 1, y: 0, stagger: 0.1, clearProps: 'transform,opacity,visibility' },
+            '-=0.48'
+          )
+          .from(
+            '#hero .hero-visual',
+            { autoAlpha: 0, scale: 0.9, y: 24, duration: 0.85, ease: 'back.out(1.4)' },
+            '<0.15'
+          );
+
+        // 2. Hero Avatar Smooth Mouse Parallax (gsap.quickTo)
+        const wrap = document.querySelector('.hero-avatar-wrap');
+        let onMouseMove = null;
+        if (wrap && finePointer) {
+          const xTo = gsap.quickTo(wrap, 'x', { duration: 0.5, ease: 'power3.out' });
+          const yTo = gsap.quickTo(wrap, 'y', { duration: 0.5, ease: 'power3.out' });
+
+          onMouseMove = (e) => {
+            const cx = window.innerWidth / 2;
+            const cy = window.innerHeight / 2;
+            const dx = (e.clientX - cx) / cx;
+            const dy = (e.clientY - cy) / cy;
+            xTo(dx * 12);
+            yTo(dy * 9);
+          };
+          document.addEventListener('mousemove', onMouseMove, { passive: true });
+        }
+
+        // 3. ScrollTrigger Section Reveals (top-to-bottom order)
+        if (hasST) {
+          // About section
+          const aboutTl = gsap.timeline({
+            defaults: { duration: 0.65, ease: 'power3.out' },
+            scrollTrigger: {
+              trigger: '#about',
+              start: 'top 82%',
+              once: true,
+            },
+          });
+          aboutTl
+            .from('#about .section-title', { autoAlpha: 0, y: 24 })
+            .from('#about .about-text p', { autoAlpha: 0, y: 22, stagger: 0.1 }, '-=0.4')
+            .from('#about .about-slideshow', { autoAlpha: 0, y: 28, scale: 0.97, duration: 0.75 }, '<0.1');
+
+          // Works header & tabs
+          gsap.from('#works .section-title, #works .works-tabs', {
+            autoAlpha: 0,
+            y: 24,
+            duration: 0.65,
+            stagger: 0.1,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: '#works',
+              start: 'top 82%',
+              once: true,
+            },
+          });
+
+          // Follow section
+          const followTl = gsap.timeline({
+            defaults: { duration: 0.65, ease: 'power3.out' },
+            scrollTrigger: {
+              trigger: '#follow',
+              start: 'top 84%',
+              once: true,
+            },
+          });
+          followTl
+            .from('#follow .section-title', {
+              autoAlpha: 0,
+              y: 24,
+            })
+            .from(
+              '#follow .follow-card',
+              { autoAlpha: 0, y: 28, scale: 0.95, stagger: 0.12, ease: 'back.out(1.4)', clearProps: 'transform' },
+              '-=0.35'
+            );
+        }
+
+        // Follow card hover lift via GSAP
+        document.querySelectorAll('#follow .follow-card').forEach((card) => {
+          card.addEventListener('mouseenter', () => {
+            gsap.to(card, { y: -6, duration: 0.25, ease: 'power2.out', overwrite: 'auto' });
+          });
+          card.addEventListener('mouseleave', () => {
+            gsap.to(card, { y: 0, duration: 0.25, ease: 'power2.out', overwrite: 'auto' });
+          });
+        });
+
+        return () => {
+          if (onMouseMove) {
+            document.removeEventListener('mousemove', onMouseMove);
+          }
+        };
+      }
+    );
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupMotion, { once: true });
+  } else {
+    setTimeout(setupMotion, 0);
+  }
 })();
-
-// ===== Smooth Hover Parallax on Hero Avatar =====
-(function initParallax() {
-  const wrap = document.querySelector('.hero-avatar-wrap');
-  if (!wrap) return;
-
-  // throttle ด้วย rAF — อัปเดต transform อย่างมากเฟรมละครั้งแทนทุก mousemove
-  let mx = 0, my = 0, queued = false;
-  document.addEventListener('mousemove', (e) => {
-    mx = e.clientX; my = e.clientY;
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(() => {
-      queued = false;
-      const cx = window.innerWidth / 2;
-      const cy = window.innerHeight / 2;
-      const dx = (mx - cx) / cx;
-      const dy = (my - cy) / cy;
-      wrap.style.transform = `translate(${dx * 10}px, ${dy * 8}px)`;
-    });
-  }, { passive: true });
-})();
-
-// (Wave hover logic moved to initWorks function)
 
 // ===== About Slideshow =====
 (function initAboutSlideshow() {

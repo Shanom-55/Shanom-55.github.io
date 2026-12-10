@@ -98,7 +98,6 @@
   font-weight: 600;
   letter-spacing: 0.2px;
   color: var(--text-mid);
-  animation: fadeSlideUp 0.8s ease both;
 }
 
 /* อีโมจิทักทายอยู่นิ่งๆ — ไม่ใส่อนิเมชั่นตามฟีดแบ็ก */
@@ -106,7 +105,7 @@
   display: inline-block;
 }
 
-/* ===== 6. Pet the avatar ===== */
+/* ===== 6. Pet the avatar (bounce only) ===== */
 .hero-avatar.gx-pet {
   animation: float-avatar 4s ease-in-out infinite, gx-hop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
   cursor: pointer;
@@ -125,31 +124,6 @@
 
   62% {
     transform: translateY(0) scale(0.95, 1.05);
-  }
-}
-
-.gx-pop {
-  position: fixed;
-  z-index: 260;
-  pointer-events: none;
-  font-size: 1.25rem;
-  animation: gx-pop-up 950ms ease-out forwards;
-}
-
-@keyframes gx-pop-up {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.3);
-  }
-
-  22% {
-    opacity: 1;
-    transform: translate(-50%, -60%) scale(1.15);
-  }
-
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -160%) scale(1);
   }
 }
 
@@ -185,7 +159,6 @@
 
   .gx-trail,
   .gx-rain,
-  .gx-pop,
   .hero-avatar.gx-pet,
   .gx-hello-emoji {
     animation: none !important;

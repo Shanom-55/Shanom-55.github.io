@@ -9,7 +9,7 @@ const GIMMICKS = {
   bobaTrail: false,    // ปิดแล้วตามคำขอ (เปิดกลับได้: true)
   bobaWord: true,      // พิมพ์คำว่า "boba" ที่ไหนก็ได้ -> ฝนไข่มุก
   timeGreeting: true,  // ทักทายตามเวลา เช้า/บ่าย/เย็น/ดึก
-  petAvatar: true,     // คลิก/แตะรูปโปรไฟล์ -> กระโดด + หัวใจลอย
+  petAvatar: true,     // คลิก/แตะรูปโปรไฟล์ -> กระโดดเด้งๆ
 };
 
 (function initGimmicks() {
@@ -168,7 +168,7 @@ const GIMMICKS = {
     } else if (h >= 16 && h < 20) {
       emoji = '🌇'; text = T('สวัสดีตอนเย็น', 'Good evening');
     } else if (h >= 20) {
-      emoji = '🌙'; text = T('ดึกแล้วนะ ยังไม่นอนอีกเหรอ?', 'Late night — still awake?');
+      emoji = '🌙'; text = T('ดึกแล้วนะ ยังไม่นอนอีกเหรอ?', 'Late night, still awake?');
     } else {
       emoji = '🌙'; text = T('ตีสองแล้ว พักผ่อนบ้างนะ', 'It\'s late, please get some rest');
     }
@@ -183,48 +183,32 @@ const GIMMICKS = {
   }
 
   if (GIMMICKS.timeGreeting) {
-    const badge = document.querySelector('#hero .hero-badge');
+    const heroTitle = document.querySelector('#hero .hero-title');
     const heroContent = document.querySelector('.hero-content');
     if (heroContent) {
       helloEl = document.createElement('div');
       helloEl.className = 'gx-hello';
       helloEl.setAttribute('aria-live', 'polite');
-      if (badge) heroContent.insertBefore(helloEl, badge);
+      if (heroTitle) heroContent.insertBefore(helloEl, heroTitle);
       else heroContent.appendChild(helloEl);
       paintGreeting();
       setInterval(paintGreeting, 60000);
-      document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', paintGreeting));
+      window.addEventListener('shanom:langchange', paintGreeting);
     }
   }
 
   /* -----------------------------------------------
-     6. Pet the avatar — แตะรูปโปรไฟล์
+     6. Pet the avatar — แตะรูปโปรไฟล์แล้วเด้งๆ
   ----------------------------------------------- */
   if (GIMMICKS.petAvatar) {
     const avatar = document.querySelector('.hero-avatar');
     if (avatar) {
       avatar.style.cursor = 'pointer';
-      avatar.setAttribute('title', T('ลูบหัวหน่อย 😌', 'Pet me 😌'));
-      const EMOJI = ['❤️', '🧋', '✨', '🎵', '💚'];
-
-      avatar.addEventListener('click', (e) => {
+      avatar.addEventListener('click', () => {
         avatar.classList.remove('gx-pet');
         void avatar.offsetWidth;
         avatar.classList.add('gx-pet');
         setTimeout(() => avatar.classList.remove('gx-pet'), 600);
-
-        if (!reducedMotion) {
-          for (let i = 0; i < 5; i++) {
-            const s = document.createElement('div');
-            s.className = 'gx-pop';
-            s.textContent = EMOJI[Math.floor(Math.random() * EMOJI.length)];
-            s.style.left = (e.clientX + (Math.random() - 0.5) * 90) + 'px';
-            s.style.top = (e.clientY + (Math.random() - 0.5) * 40) + 'px';
-            s.style.animationDelay = (i * 0.07) + 's';
-            document.body.appendChild(s);
-            setTimeout(() => s.remove(), 1100);
-          }
-        }
       });
     }
   }

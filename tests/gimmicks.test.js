@@ -56,6 +56,44 @@ const dom = new JSDOM(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), {
       set fillStyle(v) {}, get fillStyle() { return ''; }, globalAlpha: 1, filter: '',
     });
 
+    window.__gsap = { registered: [], timelines: 0, fromCalls: 0, fromToCalls: 0, toCalls: 0, quickToCalls: 0, batchCalls: 0, refreshes: 0 };
+    const makeTl = () => {
+      window.__gsap.timelines++;
+      const tl = {
+        from() { window.__gsap.fromCalls++; return tl; },
+        to() { window.__gsap.toCalls++; return tl; },
+        fromTo() { window.__gsap.fromToCalls++; return tl; },
+      };
+      return tl;
+    };
+    window.ScrollTrigger = {
+      batch(targets, cfg) {
+        window.__gsap.batchCalls++;
+        if (cfg && cfg.onEnter) cfg.onEnter(targets);
+        return [];
+      },
+      refresh() { window.__gsap.refreshes++; },
+    };
+    window.gsap = {
+      registerPlugin(...p) { window.__gsap.registered.push(...p); },
+      timeline: makeTl,
+      from() { window.__gsap.fromCalls++; return {}; },
+      to() { window.__gsap.toCalls++; return {}; },
+      fromTo() { window.__gsap.fromToCalls++; return {}; },
+      set() { return {}; },
+      quickTo() { window.__gsap.quickToCalls++; return () => {}; },
+      matchMedia() {
+        return {
+          add(conds, fn) {
+            const evaluated = {};
+            for (const [k, q] of Object.entries(conds)) evaluated[k] = window.matchMedia(q).matches;
+            fn({ conditions: evaluated });
+          },
+          revert() {},
+        };
+      },
+    };
+
     window.firebase = {
       initializeApp() {}, auth: () => ({}),
       firestore: () => ({
@@ -106,26 +144,33 @@ for (const name of LOCAL) {
 
   console.log('\n=== 5. time greeting ===');
   const hello = document.querySelector('.gx-hello');
-  const badge = document.querySelector('#hero .hero-badge');
-  check('.gx-hello injected before .hero-badge', hello && hello.nextElementSibling === badge);
-  check('hello is the previous sibling of the badge (own line via CSS flex)', !!hello && !!badge);
+  const heroTitle = document.querySelector('#hero .hero-title');
+  check('.gx-hello injected before .hero-title', hello && hello.nextElementSibling === heroTitle);
+  check('hello is the previous sibling of the hero title (own line via CSS flex)', !!hello && !!heroTitle);
   const h = new Date().getHours();
   const want = (h >= 5 && h < 11) ? '🌅' : ((h >= 11 && h < 16) ? '🌤️' : ((h >= 16 && h < 20) ? '🌇' : '🌙'));
   check('emoji matches the hour (' + h + 'h -> ' + want + ')',
     hello && hello.querySelector('.gx-hello-emoji').textContent === want, hello && hello.textContent);
   const thText = hello.textContent.trim();
-  document.getElementById('langEN').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+  const langToggle = document.getElementById('langToggle');
+  const langLabel = document.getElementById('langLabel');
+  check('single lang toggle starts at TH', langLabel && langLabel.textContent === 'TH');
+  langToggle.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
   await sleep(20);
-  check('greeting re-renders on EN switch', hello.textContent.trim() !== thText, thText + ' => ' + hello.textContent.trim());
-  document.getElementById('langTH').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+  check('1st click toggles to EN and re-renders greeting',
+    langLabel.textContent === 'EN' && hello.textContent.trim() !== thText,
+    langLabel.textContent + ' | ' + thText + ' => ' + hello.textContent.trim());
+  langToggle.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
   await sleep(20);
-  check('...and back to TH', hello.textContent.trim() === thText, hello.textContent.trim());
+  check('2nd click toggles back to TH',
+    langLabel.textContent === 'TH' && hello.textContent.trim() === thText,
+    langLabel.textContent + ' | ' + hello.textContent.trim());
 
   console.log('\n=== removed features: sfx, logo sip, rhythm mini-game ===');
   check('no .sfx-toggle injected', !document.querySelector('.sfx-toggle'));
   const logo = document.querySelector('.nav-logo');
-  check('logo has no button role or tabindex',
-    logo.getAttribute('role') === null && logo.getAttribute('tabindex') === null);
+  check('logo is a home link (<a href="#hero">) with no sip button role',
+    logo.tagName === 'A' && logo.getAttribute('href') === '#hero' && logo.getAttribute('role') === null);
   logo.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
   await sleep(20);
   check('clicking logo does not trigger sip animation or pearl',
@@ -149,12 +194,12 @@ for (const name of LOCAL) {
   check('5 taps on the footer cup also rains (mobile fallback)', count('.gx-rain') - rain === 30,
     '+' + (count('.gx-rain') - rain));
 
-  console.log('\n=== 6. pet the avatar ===');
+  console.log('\n=== 6. avatar click bounce kept, emoji pop removed ===');
   const avatar = document.querySelector('.hero-avatar');
   avatar.dispatchEvent(new window.MouseEvent('click', { bubbles: true, clientX: 900, clientY: 300 }));
   await sleep(20);
-  check('avatar got .gx-pet', avatar.classList.contains('gx-pet'));
-  check('5 emoji popped out', count('.gx-pop') === 5, count('.gx-pop'));
+  check('clicking avatar keeps .gx-pet bounce', avatar.classList.contains('gx-pet'));
+  check('clicking avatar spawns 0 .gx-pop emoji', count('.gx-pop') === 0, count('.gx-pop'));
 
   console.log('\n=== no audio + works tabs unaffected ===');
   document.getElementById('nav-about').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
@@ -167,13 +212,24 @@ for (const name of LOCAL) {
   check('lyrics tab shows only the lyrics card', shown.length === 1 && shown[0].dataset.tab === 'lyrics',
     shown.map(c => c.dataset.tab).join(','));
 
-  console.log('\n=== performance guards ===');
+  console.log('\n=== GSAP animations + performance guards ===');
   const jsSrc = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8');
   const cssSrc = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');
+  check('index.html loads GSAP and ScrollTrigger',
+    htmlSrc.includes('gsap.min.js') && htmlSrc.includes('ScrollTrigger.min.js'));
+  check('ScrollTrigger registered with gsap.registerPlugin',
+    window.__gsap.registered.includes(window.ScrollTrigger));
+  check('GSAP timelines created (hero + about + follow)', window.__gsap.timelines >= 3, window.__gsap.timelines);
+  check('hero parallax uses gsap.quickTo (x & y)', window.__gsap.quickToCalls === 2, window.__gsap.quickToCalls);
+  check('initial work cards use ScrollTrigger.batch + refresh',
+    window.__gsap.batchCalls >= 1 && window.__gsap.refreshes >= 1,
+    `batch=${window.__gsap.batchCalls}, refresh=${window.__gsap.refreshes}`);
+  check('tab switch animates cards with gsap.fromTo', window.__gsap.fromToCalls >= 1, window.__gsap.fromToCalls);
   check('boba canvas draws cached sprites (drawImage), no per-frame ctx.filter',
     jsSrc.includes('drawImage(this.sprite') && !jsSrc.includes('ctx.filter ='));
   check('canvas loop pauses on hidden tab', jsSrc.includes('visibilitychange'));
-  check('hero parallax is rAF-throttled', jsSrc.includes('queued'));
+  check('hero parallax uses gsap.quickTo', jsSrc.includes('gsap.quickTo'));
+  check('prefers-reduced-motion handled via gsap.matchMedia', jsSrc.includes('gsap.matchMedia'));
   check('YouTube iframes lazy-load', jsSrc.includes('loading=\"lazy\"'));
   check('no backdrop-filter declaration left in style.css', !/backdrop-filter\s*:/.test(cssSrc));
 
