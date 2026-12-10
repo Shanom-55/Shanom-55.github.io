@@ -19,7 +19,7 @@ const GIMMICKS = {
   // ===== ภาษา (ตาม i18n ของเว็บ) =====
   const lang = () => {
     if (typeof currentLang === 'string') return currentLang;
-    return localStorage.getItem('shanom_lang') || 'th';
+    return localStorage.getItem('shanom_lang') || 'en';
   };
   const T = (th, en) => (lang() === 'en' ? en : th);
 

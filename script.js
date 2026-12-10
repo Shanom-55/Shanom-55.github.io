@@ -45,7 +45,7 @@ const i18n = {
   }
 };
 
-let currentLang = localStorage.getItem('shanom_lang') || 'th';
+let currentLang = localStorage.getItem('shanom_lang') || 'en';
 
 function applyLanguage(lang) {
   currentLang = lang;

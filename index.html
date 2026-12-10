@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 
 <head>
   <meta charset="UTF-8" />
@@ -41,7 +41,7 @@
           <path d="M2 12h20"></path>
           <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
         </svg>
-        <span class="lang-label" id="langLabel">TH</span>
+        <span class="lang-label" id="langLabel">EN</span>
       </button>
       <button class="nav-burger" id="navBurger" aria-label="Toggle menu">
         <span></span><span></span><span></span>
@@ -56,12 +56,11 @@
         Hi, I'm <span class="highlight">Shanom</span>
       </h1>
       <p class="hero-sub" data-i18n="hero_sub_html">
-        ผมชอบทำเพลง<br />
-        <em>I like making music</em>
+        I like making music
       </p>
       <div class="hero-cta">
-        <a href="#works" class="btn-primary" id="hero-cta-works" data-i18n="hero_cta_works">ดูผลงาน</a>
-        <a href="#follow" class="btn-outline" id="hero-cta-follow" data-i18n="hero_cta_follow">ติดตาม</a>
+        <a href="#works" class="btn-primary" id="hero-cta-works" data-i18n="hero_cta_works">View Works</a>
+        <a href="#follow" class="btn-outline" id="hero-cta-follow" data-i18n="hero_cta_follow">Follow Me</a>
       </div>
     </div>
     <div class="hero-visual">
@@ -75,20 +74,17 @@
   <!-- About Section -->
   <section id="about">
     <div class="section-container">
-      <h2 class="section-title" data-i18n="about_title">ผมคือใคร?</h2>
+      <h2 class="section-title" data-i18n="about_title">Who am I?</h2>
       <div class="about-grid">
         <div class="about-text">
           <p data-i18n="about_p1_html">
-            สวัสดีครับ ผม <strong>Shanom</strong> เป็น Music Producer
-            <br>ที่ชอบทำเพลงและทำ Motion Graphics
+            Hi, I'm <strong>Shanom</strong>, a Music Producer<br>who makes music and Motion Graphics.
           </p>
           <p data-i18n="about_p2_html">
-            ผมชอบทำเพลงสไตล์เกมเพลง(Rhythm Game) และเพลงแนวอื่นๆ
-            <br>ที่ชอบทำหลักๆ ก็จะมี Artcore กับ Hardcore
-
+            I enjoy making rhythm game-style music and various other genres.<br>My main styles are Artcore and Hardcore
           </p>
           <p data-i18n="about_p3">
-            ตอนนี้กำลังสนใจการทำเพลง Vocaloid กับทำ Motion Graphics เพราะรู้สึกว่ามันสนุกดี
+            Currently, I'm interested in making Vocaloid music and Motion Graphics because I find it really fun!
           </p>
         </div>
         <div class="about-slideshow" id="aboutSlideshow">
@@ -132,7 +128,7 @@
   <!-- Works Section -->
   <section id="works">
     <div class="section-container">
-      <h2 class="section-title" data-i18n="works_title">ผลงานที่ผ่านมา</h2>
+      <h2 class="section-title" data-i18n="works_title">Past Works</h2>
 
       <div class="works-tabs">
         <button class="tab-btn active" data-tab="music" id="tab-music">Music</button>
@@ -142,7 +138,7 @@
       <div class="works-grid" id="worksGrid">
         <div style="text-align: center; grid-column: 1 / -1; padding: 3rem; color: var(--text-light);" id="worksLoader"
           data-i18n="works_loading">
-          กำลังโหลดผลงาน...
+          Loading works...
         </div>
       </div>
     </div>
@@ -151,7 +147,7 @@
   <!-- Contact Section -->
   <section id="follow">
     <div class="section-container follow-inner">
-      <h2 class="section-title" data-i18n="follow_title">ติดตาม</h2>
+      <h2 class="section-title" data-i18n="follow_title">Follow</h2>
       <div class="follow-cards">
         <a href="https://www.youtube.com/@Shanom_" target="_blank" rel="noopener noreferrer"
           class="follow-card follow-card--yt" id="follow-yt">
@@ -199,8 +195,8 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
 
-  <script src="script.js?v=6"></script>
-  <script src="gimmicks.js?v=5"></script>
+  <script src="script.js?v=7"></script>
+  <script src="gimmicks.js?v=6"></script>
 </body>
 
 </html>

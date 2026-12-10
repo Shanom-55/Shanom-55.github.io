@@ -128,7 +128,7 @@ for (const name of LOCAL) {
 
   console.log('\n=== baseline (script.js still healthy) ===');
   check('2 work cards rendered from the firestore stub', count('.work-card') === 2, count('.work-card'));
-  check('i18n applied (nav = หน้าแรก)', document.getElementById('nav-home').textContent === 'หน้าแรก',
+  check('i18n applied (default en, nav = Home)', document.getElementById('nav-home').textContent === 'Home',
     document.getElementById('nav-home').textContent);
   check('gimmicks.js executed (GIMMICKS visible in global scope)',
     vm.runInContext('typeof GIMMICKS === "object" && GIMMICKS.bobaWord === true', ctx) === true);
@@ -152,19 +152,19 @@ for (const name of LOCAL) {
   const want = (h >= 5 && h < 11) ? '🌅' : ((h >= 11 && h < 16) ? '🌤️' : ((h >= 16 && h < 20) ? '🌇' : '🌙'));
   check('emoji matches the hour (' + h + 'h -> ' + want + ')',
     hello && hello.querySelector('.gx-hello-emoji').textContent === want, hello && hello.textContent);
-  const thText = hello.textContent.trim();
+  const enText = hello.textContent.trim();
   const langToggle = document.getElementById('langToggle');
   const langLabel = document.getElementById('langLabel');
-  check('single lang toggle starts at TH', langLabel && langLabel.textContent === 'TH');
+  check('single lang toggle starts at EN', langLabel && langLabel.textContent === 'EN');
   langToggle.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
   await sleep(20);
-  check('1st click toggles to EN and re-renders greeting',
-    langLabel.textContent === 'EN' && hello.textContent.trim() !== thText,
-    langLabel.textContent + ' | ' + thText + ' => ' + hello.textContent.trim());
+  check('1st click toggles to TH and re-renders greeting',
+    langLabel.textContent === 'TH' && hello.textContent.trim() !== enText,
+    langLabel.textContent + ' | ' + enText + ' => ' + hello.textContent.trim());
   langToggle.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
   await sleep(20);
-  check('2nd click toggles back to TH',
-    langLabel.textContent === 'TH' && hello.textContent.trim() === thText,
+  check('2nd click toggles back to EN',
+    langLabel.textContent === 'EN' && hello.textContent.trim() === enText,
     langLabel.textContent + ' | ' + hello.textContent.trim());
 
   console.log('\n=== removed features: sfx, logo sip, rhythm mini-game ===');
@@ -186,7 +186,7 @@ for (const name of LOCAL) {
   key('x'); 'boba'.split('').forEach(key);
   await sleep(30);
   check('typing b, o, b, a rains 30 more drops', count('.gx-rain') - rain === 30, '+' + (count('.gx-rain') - rain));
-  check('rain toast shown', document.querySelector('.gx-toast').textContent.includes('ฝนไข่มุก'),
+  check('rain toast shown', /boba|ฝนไข่มุก/i.test(document.querySelector('.gx-toast').textContent),
     document.querySelector('.gx-toast').textContent);
   rain = count('.gx-rain');
   const fb = document.querySelector('.footer-boba');
