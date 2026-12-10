@@ -11,7 +11,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700;800&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=5" />
+  <link rel="stylesheet" href="style.css?v=6" />
   <link rel="stylesheet" href="gimmicks.css?v=6" />
   <link rel="icon" type="image/png" href="pic/boba-cup.png" />
 </head>
@@ -91,7 +91,7 @@
             ตอนนี้กำลังสนใจการทำเพลง Vocaloid กับทำ Motion Graphics เพราะรู้สึกว่ามันสนุกดี
           </p>
         </div>
-        <div class="about-slideshow">
+        <div class="about-slideshow" id="aboutSlideshow">
           <div class="slideshow-frame">
             <div class="slide active" data-index="0">
               <img src="pic/1.png" alt="Work preview 1" />
@@ -105,12 +105,24 @@
             <div class="slide" data-index="3">
               <img src="pic/4.png" alt="Work preview 4" />
             </div>
+            <button type="button" class="slide-nav slide-prev" aria-label="Previous slide">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <button type="button" class="slide-nav slide-next" aria-label="Next slide">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
           </div>
           <div class="slideshow-dots">
-            <button class="dot active" data-dot="0"></button>
-            <button class="dot" data-dot="1"></button>
-            <button class="dot" data-dot="2"></button>
-            <button class="dot" data-dot="3"></button>
+            <button type="button" class="dot active" data-dot="0" aria-label="Slide 1"></button>
+            <button type="button" class="dot" data-dot="1" aria-label="Slide 2"></button>
+            <button type="button" class="dot" data-dot="2" aria-label="Slide 3"></button>
+            <button type="button" class="dot" data-dot="3" aria-label="Slide 4"></button>
           </div>
         </div>
       </div>
@@ -187,7 +199,7 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
 
-  <script src="script.js?v=5"></script>
+  <script src="script.js?v=6"></script>
   <script src="gimmicks.js?v=5"></script>
 </body>
 

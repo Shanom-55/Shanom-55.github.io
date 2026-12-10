@@ -81,6 +81,7 @@ const dom = new JSDOM(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), {
       to() { window.__gsap.toCalls++; return {}; },
       fromTo() { window.__gsap.fromToCalls++; return {}; },
       set() { return {}; },
+      killTweensOf() {},
       quickTo() { window.__gsap.quickToCalls++; return () => {}; },
       matchMedia() {
         return {

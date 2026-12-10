@@ -611,34 +611,133 @@ function escHtml(str) {
   }
 })();
 
-// ===== About Slideshow =====
+// ===== About Slideshow (GSAP directional transitions + swipe + pause on hover) =====
 (function initAboutSlideshow() {
+  const root = document.getElementById('aboutSlideshow');
   const slides = document.querySelectorAll('.slide');
   const dots = document.querySelectorAll('.dot');
-  let current = 0;
-  let timer;
+  const prevBtn = root ? root.querySelector('.slide-prev') : null;
+  const nextBtn = root ? root.querySelector('.slide-next') : null;
+  if (!slides.length) return;
 
-  function goTo(index) {
-    slides[current].classList.remove('active');
-    dots[current].classList.remove('active');
-    current = (index + slides.length) % slides.length;
-    slides[current].classList.add('active');
-    dots[current].classList.add('active');
+  const INTERVAL = 3500;
+  let current = 0;
+  let timer = null;
+  let paused = false;
+
+  const prefersReducedMotion = () =>
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function restartDotProgress(dot) {
+    if (!dot) return;
+    dot.classList.remove('active');
+    void dot.offsetWidth;
+    dot.classList.add('active');
   }
 
-  function next() { goTo(current + 1); }
+  function goTo(index, dir) {
+    const nextIdx = (index + slides.length) % slides.length;
+    if (nextIdx === current) return;
+
+    const prevSlide = slides[current];
+    const nextSlide = slides[nextIdx];
+    const direction = dir || (nextIdx > current ? 1 : -1);
+
+    dots[current].classList.remove('active');
+    current = nextIdx;
+    restartDotProgress(dots[current]);
+
+    const useGSAP = typeof gsap !== 'undefined' && !prefersReducedMotion();
+    if (useGSAP) {
+      prevSlide.classList.remove('active');
+      nextSlide.classList.add('active');
+
+      gsap.killTweensOf([prevSlide, nextSlide]);
+      gsap.set(prevSlide, { zIndex: 1 });
+      gsap.set(nextSlide, { zIndex: 2 });
+
+      gsap.to(prevSlide, {
+        xPercent: direction * -18,
+        autoAlpha: 0,
+        scale: 0.96,
+        duration: 0.55,
+        ease: 'power3.inOut',
+        onComplete: () => gsap.set(prevSlide, { xPercent: 0, scale: 1 }),
+      });
+
+      gsap.fromTo(
+        nextSlide,
+        { xPercent: direction * 18, autoAlpha: 0, scale: 1.03 },
+        {
+          xPercent: 0,
+          autoAlpha: 1,
+          scale: 1,
+          duration: 0.55,
+          ease: 'power3.out',
+          clearProps: 'transform',
+        }
+      );
+    } else {
+      prevSlide.classList.remove('active');
+      nextSlide.classList.add('active');
+    }
+  }
+
+  function next() { goTo(current + 1, 1); }
+  function prev() { goTo(current - 1, -1); }
 
   function startAuto() {
     clearInterval(timer);
-    timer = setInterval(next, 3000);
+    if (paused) return;
+    timer = setInterval(next, INTERVAL);
   }
 
   dots.forEach(dot => {
     dot.addEventListener('click', () => {
-      goTo(parseInt(dot.dataset.dot));
+      const target = parseInt(dot.dataset.dot, 10);
+      goTo(target, target >= current ? 1 : -1);
       startAuto();
     });
   });
 
-  if (slides.length > 0) startAuto();
+  if (prevBtn) {
+    prevBtn.addEventListener('click', () => {
+      prev();
+      startAuto();
+    });
+  }
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+      next();
+      startAuto();
+    });
+  }
+
+  if (root) {
+    root.addEventListener('mouseenter', () => {
+      paused = true;
+      clearInterval(timer);
+    });
+    root.addEventListener('mouseleave', () => {
+      paused = false;
+      restartDotProgress(dots[current]);
+      startAuto();
+    });
+
+    // Touch swipe support
+    let touchStartX = 0;
+    root.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+    }, { passive: true });
+    root.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(dx) > 40) {
+        if (dx < 0) next();
+        else prev();
+        startAuto();
+      }
+    }, { passive: true });
+  }
+
+  startAuto();
 })();
