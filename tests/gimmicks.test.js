@@ -92,17 +92,17 @@ for (const name of LOCAL) {
   check('i18n applied (nav = หน้าแรก)', document.getElementById('nav-home').textContent === 'หน้าแรก',
     document.getElementById('nav-home').textContent);
   check('gimmicks.js executed (GIMMICKS visible in global scope)',
-    vm.runInContext('typeof GIMMICKS === "object" && GIMMICKS.sipLogo === true', ctx) === true);
+    vm.runInContext('typeof GIMMICKS === "object" && GIMMICKS.bobaWord === true', ctx) === true);
 
   console.log('\n=== 1&2. straw + cursor trail are OFF by default ===');
-  check('GIMMICKS.shipped defaults: straw/trail false, rest true',
-    vm.runInContext('JSON.stringify([GIMMICKS.scrollStraw, GIMMICKS.bobaTrail, GIMMICKS.sipLogo])', ctx) === '[false,false,true]');
+  check('GIMMICKS shipped defaults: straw/trail false, sipLogo/clickSfx removed',
+    vm.runInContext('JSON.stringify([GIMMICKS.scrollStraw, GIMMICKS.bobaTrail, GIMMICKS.sipLogo, GIMMICKS.clickSfx])', ctx) === '[false,false,null,null]');
   check('no .gx-straw injected', !document.querySelector('.gx-straw'));
   const mm = (x, y) => window.dispatchEvent(new window.MouseEvent('mousemove', { clientX: x, clientY: y, bubbles: true }));
   mm(100, 100); await sleep(70); mm(300, 300); await sleep(30);
   check('no cursor-trail pearls spawned', count('.gx-trail') === 0, count('.gx-trail'));
   check('gimmicks.css keeps .gx-hello on its own line (display: flex)',
-    fs.readFileSync(path.join(ROOT, 'gimmicks.css'), 'utf8').includes('.gx-hello {\n  display: flex;'));
+    /\.gx-hello\s*\{\s*display:\s*flex;/.test(fs.readFileSync(path.join(ROOT, 'gimmicks.css'), 'utf8')));
 
   console.log('\n=== 5. time greeting ===');
   const hello = document.querySelector('.gx-hello');
@@ -110,7 +110,7 @@ for (const name of LOCAL) {
   check('.gx-hello injected before .hero-badge', hello && hello.nextElementSibling === badge);
   check('hello is the previous sibling of the badge (own line via CSS flex)', !!hello && !!badge);
   const h = new Date().getHours();
-  const want = (h >= 5 && h < 11) ? '🌅' : (h < 16 ? '🌤️' : (h < 20 ? '🌇' : '🌙'));
+  const want = (h >= 5 && h < 11) ? '🌅' : ((h >= 11 && h < 16) ? '🌤️' : ((h >= 16 && h < 20) ? '🌇' : '🌙'));
   check('emoji matches the hour (' + h + 'h -> ' + want + ')',
     hello && hello.querySelector('.gx-hello-emoji').textContent === want, hello && hello.textContent);
   const thText = hello.textContent.trim();
@@ -121,50 +121,18 @@ for (const name of LOCAL) {
   await sleep(20);
   check('...and back to TH', hello.textContent.trim() === thText, hello.textContent.trim());
 
-  console.log('\n=== 7. sfx toggle ===');
-  const sfx = document.querySelector('.sfx-toggle');
-  check('.sfx-toggle created right after #langToggle',
-    sfx && document.getElementById('langToggle').nextElementSibling === sfx);
-  check('starts muted: 🔇 + aria-pressed=false', sfx.textContent === '🔇' && sfx.getAttribute('aria-pressed') === 'false');
-  check('localStorage shanom_sfx empty at first', window.localStorage.getItem('shanom_sfx') === null);
-  const osc0 = window.__osc;
-  sfx.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
-  await sleep(300);
-  check('click -> 🔊 + .on + aria-pressed=true',
-    sfx.textContent === '🔊' && sfx.classList.contains('on') && sfx.getAttribute('aria-pressed') === 'true');
-  check('localStorage shanom_sfx = "1"', window.localStorage.getItem('shanom_sfx') === '1');
-  check('toast shown: ' + document.querySelector('.gx-toast').textContent,
-    document.querySelector('.gx-toast').classList.contains('show'));
-  check('welcome arpeggio played 3 notes', window.__osc - osc0 === 3, window.__osc - osc0);
-
-  console.log('\n=== 3. sip the logo ===');
+  console.log('\n=== removed features: sfx, logo sip, rhythm mini-game ===');
+  check('no .sfx-toggle injected', !document.querySelector('.sfx-toggle'));
   const logo = document.querySelector('.nav-logo');
-  check('logo keyboard-reachable (role=button, tabindex=0)',
-    logo.getAttribute('role') === 'button' && logo.getAttribute('tabindex') === '0');
+  check('logo has no button role or tabindex',
+    logo.getAttribute('role') === null && logo.getAttribute('tabindex') === null);
   logo.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
   await sleep(20);
-  check('logo got .gx-sipping', logo.classList.contains('gx-sipping'));
-  check('one 🧋 sip pearl spawned', count('.gx-sip-pearl') === 1, count('.gx-sip-pearl'));
-  check('sip toast #1 is Thai while lang=th', document.querySelector('.gx-toast').textContent.includes('อีกอึก'),
-    document.querySelector('.gx-toast').textContent);
-  document.getElementById('langEN').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
-  logo.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
-  await sleep(20);
-  check('after switching to EN the next sip toast is English (not frozen at load lang)',
-    document.querySelector('.gx-toast').textContent.includes('chewy'),
-    document.querySelector('.gx-toast').textContent);
-  check('logo aria-label followed the language too', logo.getAttribute('aria-label').includes('boba'),
-    logo.getAttribute('aria-label'));
-  document.getElementById('langTH').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
-  logo.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
-  await sleep(20);
-  check('...and back to Thai after switching back', document.querySelector('.gx-toast').textContent.includes('เลี้ยงเอง'),
-    document.querySelector('.gx-toast').textContent);
-  for (let i = 0; i < 4; i++) { await sleep(5); logo.dispatchEvent(new window.MouseEvent('click', { bubbles: true })); }
-  await sleep(30);
-  check('7th sip shows the secret toast', /ความลับ|Secret/.test(document.querySelector('.gx-toast').textContent),
-    document.querySelector('.gx-toast').textContent);
-  check('7th sip triggers 18 boba rain drops', count('.gx-rain') === 18, count('.gx-rain'));
+  check('clicking logo does not trigger sip animation or pearl',
+    !logo.classList.contains('gx-sipping') && count('.gx-sip-pearl') === 0);
+  const htmlSrc = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  check('index.html has no rhythm.js or rhythm.css',
+    !htmlSrc.includes('rhythm.js') && !htmlSrc.includes('rhythm.css'));
 
   console.log('\n=== 4. type "boba" / tap footer cup ===');
   let rain = count('.gx-rain');
@@ -188,12 +156,11 @@ for (const name of LOCAL) {
   check('avatar got .gx-pet', avatar.classList.contains('gx-pet'));
   check('5 emoji popped out', count('.gx-pop') === 5, count('.gx-pop'));
 
-  console.log('\n=== click blips + works tabs unaffected ===');
-  const osc1 = window.__osc;
+  console.log('\n=== no audio + works tabs unaffected ===');
   document.getElementById('nav-about').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
   document.querySelector('.tab-btn').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
   await sleep(20);
-  check('nav link + tab click each blipped', window.__osc - osc1 === 2, window.__osc - osc1);
+  check('no WebAudio oscillators created anywhere', window.__osc === 0, window.__osc);
   document.querySelector('[data-tab="lyrics"]').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
   await sleep(20);
   const shown = [...document.querySelectorAll('.work-card')].filter(c => c.style.display !== 'none');
